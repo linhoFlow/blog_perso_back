@@ -16,8 +16,6 @@ class Config:
     SMTP_PASS = os.getenv('SMTP_PASS')
     SMTP_FROM = os.getenv('SMTP_FROM')
     
-    # Gemini
-    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
     
     # Uploads
     UPLOAD_FOLDER = os.path.join(os.getcwd(), 'app', 'static', 'uploads')

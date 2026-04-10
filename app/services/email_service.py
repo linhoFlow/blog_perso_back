@@ -50,7 +50,7 @@ class EmailService:
                 server.sendmail(self.username, to_email, msg.as_string())
             return True
         except Exception as e:
-            print(f"DEBUG: Error sending email: {str(e)}")
+            print(f"[ERROR] Impossible d'envoyer l'email : {str(e)}")
             import traceback
             traceback.print_exc()
             return False

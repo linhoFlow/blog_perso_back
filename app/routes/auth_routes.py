@@ -43,12 +43,10 @@ def get_profile():
 def update_profile():
     try:
         data = request.get_json()
-        print(f"DEBUG: Update profile request. Data: {data}")
         user_update = UserUpdate(**data)
         user = auth_service.update_user(request.user_id, user_update)
         return jsonify(user), 200
     except Exception as e:
-        print(f"DEBUG: Update profile error: {str(e)}")
         return jsonify({"error": str(e)}), 400
 
 @auth_bp.route('/stats', methods=['GET'])

@@ -18,9 +18,9 @@ class Database:
                 db_name = Config.MONGODB_URI.split('/')[-1].split('?')[0]
                 cls.db = cls.client[db_name]
                 cls._instance = cls
-                print(f"[SUCCESS] Connecté à MongoDB: {db_name}")
+                print(f"Connexion établie avec MongoDB")
             except Exception as e:
-                print(f"[ERROR] Erreur de connexion MongoDB: {str(e)}")
+                print(f"Erreur lors de la connexion à la base de données : {str(e)}")
                 sys.exit(1)
         return cls._instance
 

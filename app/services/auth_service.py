@@ -42,7 +42,6 @@ class AuthService:
             "email": user["email"]
         })
         
-        # Format user for response (removing password)
         user_resp = self.format_user(user)
         
         return {"token": token, "user": user_resp}
