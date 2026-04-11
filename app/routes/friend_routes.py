@@ -23,6 +23,12 @@ def get_sent_requests():
     requests = friend_service.get_sent_requests(request.user_id)
     return jsonify(requests), 200
 
+@friend_bp.route('/blocked', methods=['GET'])
+@token_required
+def get_blocked():
+    users = friend_service.get_blocked_users(request.user_id)
+    return jsonify(users), 200
+
 @friend_bp.route('/search', methods=['GET'])
 @token_required
 def search_users():

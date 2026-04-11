@@ -33,7 +33,8 @@ class CommentService:
                 str(article["authorId"]),
                 "comment",
                 f"{name} a commenté votre article '{article['title']}'",
-                str(article["_id"])
+                str(article["_id"]),
+                user_id
             )
             
         return self._format_comment(comment)
@@ -83,7 +84,8 @@ class CommentService:
                 str(updated["authorId"]),
                 "reaction",
                 f"{name} a {action} votre commentaire",
-                str(updated["articleId"])
+                str(updated["articleId"]),
+                user_id
             )
             
         return self._format_comment(updated)

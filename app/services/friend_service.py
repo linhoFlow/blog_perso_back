@@ -30,6 +30,16 @@ class FriendService:
         requests = self.friend_repo.find_sent_requests(user_id)
         return [self._format_request(r) for r in requests]
 
+    def get_blocked_users(self, user_id: str):
+        blocked = self.friend_repo.find_blocked(user_id)
+        result = []
+        for b in blocked:
+            target_id = b["receiverId"] if str(b["senderId"]) == user_id else b["senderId"]
+            user = self.user_repo.find_by_id(target_id)
+            if user:
+                result.append(self._format_user(user))
+        return result
+
     def search_users(self, query: str, current_user_id: str):
         if not query:
             return []
@@ -89,7 +99,8 @@ class FriendService:
             receiver_id,
             "friend_request",
             f"{name} vous a envoyé une demande d'ami",
-            str(request["_id"])
+            str(request["_id"]),
+            sender_id
         )
         
         return self._format_request(request)
@@ -108,7 +119,8 @@ class FriendService:
             str(req["senderId"]),
             "friend_accepted",
             f"{name} a accepté votre demande d'ami",
-            str(req["_id"])
+            str(req["_id"]),
+            user_id
         )
         
         return updated

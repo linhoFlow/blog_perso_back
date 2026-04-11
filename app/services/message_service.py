@@ -18,7 +18,8 @@ class MessageService:
             receiver_id,
             "new_message",
             f"{name} vous a envoyé un message",
-            str(message["_id"])
+            str(message["_id"]),
+            sender_id
         )
         
         return self._format_message(message)
