@@ -18,6 +18,8 @@ class FriendService:
                 result.append({
                     "user": self._format_user(friend),
                     "status": "accepted",
+                    "isBlocked": rel.get("isBlocked", False),
+                    "blockedBy": str(rel.get("blockedBy")) if rel.get("blockedBy") else None,
                     "since": rel["createdAt"].isoformat()
                 })
         return result
@@ -62,17 +64,23 @@ class FriendService:
             relation = self.friend_repo.find_between(current_user_id, uid)
             status = "none"
             if relation:
-                if relation["status"] == "accepted":
-                    status = "friends"
-                elif relation["status"] == "pending":
-                    if str(relation["senderId"]) == current_user_id:
-                        status = "sent_pending"
+                # Check for block first
+                if relation.get("isBlocked"):
+                    if str(relation.get("blockedBy")) == current_user_id:
+                        status = "blocked" # User blocked the target
                     else:
-                        status = "received_pending"
-                elif relation["status"] == "blocked":
-                    status = "blocked"
-                elif relation["status"] == "rejected":
-                    status = "none"
+                        status = "none" # User is blocked by target (hide relationship?)
+                
+                if status != "blocked":
+                    if relation["status"] == "accepted":
+                        status = "friends"
+                    elif relation["status"] == "pending":
+                        if str(relation["senderId"]) == current_user_id:
+                            status = "sent_pending"
+                        else:
+                            status = "received_pending"
+                    elif relation["status"] == "rejected":
+                        status = "none"
             
             u_formatted = self._format_user(u)
             u_formatted["friendshipStatus"] = status
@@ -134,14 +142,25 @@ class FriendService:
     def block_user(self, user_id: str, target_id: str):
         existing = self.friend_repo.find_between(user_id, target_id)
         if existing:
-            self.friend_repo.update_status(str(existing["_id"]), "blocked")
+            self.friend_repo.update_block_status(str(existing["_id"]), True, user_id)
         else:
-            self.friend_repo.create({"senderId": user_id, "receiverId": target_id, "status": "blocked"})
+            self.friend_repo.create({
+                "senderId": user_id, 
+                "receiverId": target_id, 
+                "status": "none", 
+                "isBlocked": True, 
+                "blockedBy": user_id
+            })
 
     def unblock_user(self, user_id: str, target_id: str):
         existing = self.friend_repo.find_between(user_id, target_id)
-        if existing and existing.get("status") == "blocked":
-            self.friend_repo.delete(str(existing["_id"]))
+        if existing and existing.get("isBlocked"):
+            if existing.get("status") == "none":
+                # If they weren't friends, just delete the record
+                self.friend_repo.delete(str(existing["_id"]))
+            else:
+                # Keep the friendship, just unblock
+                self.friend_repo.update_block_status(str(existing["_id"]), False, None)
 
     def remove_friend(self, user_id: str, friend_id: str):
         existing = self.friend_repo.find_between(user_id, friend_id)

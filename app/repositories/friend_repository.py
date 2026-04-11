@@ -25,7 +25,9 @@ class FriendRepository:
 
     def create(self, data: dict):
         data["createdAt"] = datetime.utcnow()
-        data["status"] = "pending"
+        data["status"] = data.get("status", "pending")
+        data["isBlocked"] = data.get("isBlocked", False)
+        data["blockedBy"] = data.get("blockedBy", None)
         result = self.collection.insert_one(data)
         data["_id"] = str(result.inserted_id)
         return data
@@ -34,6 +36,16 @@ class FriendRepository:
         self.collection.update_one(
             {"_id": ObjectId(request_id)},
             {"$set": {"status": status}}
+        )
+        return self.find_by_id(request_id)
+
+    def update_block_status(self, request_id: str, is_blocked: bool, blocked_by: str = None):
+        self.collection.update_one(
+            {"_id": ObjectId(request_id)},
+            {"$set": {
+                "isBlocked": is_blocked,
+                "blockedBy": blocked_by
+            }}
         )
         return self.find_by_id(request_id)
 
@@ -53,10 +65,8 @@ class FriendRepository:
 
     def find_blocked(self, user_id: str):
         return list(self.collection.find({
-            "$or": [
-                {"senderId": user_id, "status": "blocked"},
-                {"receiverId": user_id, "status": "blocked"}
-            ]
+            "isBlocked": True,
+            "blockedBy": user_id
         }))
 
     def delete_all_for_user(self, user_id: str):

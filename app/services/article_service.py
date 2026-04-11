@@ -22,18 +22,12 @@ class ArticleService:
         2. Public articles of accepted friends (not blocked)
         """
         relations = self.friend_repo.find_friends(user_id)
-        friend_ids = []
+        active_friend_ids = []
+        
         for rel in relations:
-            friend_id = str(rel["receiverId"] if str(rel["senderId"]) == user_id else rel["senderId"])
-            friend_ids.append(friend_id)
-
-        blocked_relations = self.friend_repo.find_blocked(user_id)
-        blocked_ids = []
-        for rel in blocked_relations:
-            partner_id = str(rel["receiverId"] if str(rel["senderId"]) == user_id else rel["senderId"])
-            blocked_ids.append(partner_id)
-
-        active_friend_ids = [fid for fid in friend_ids if fid not in blocked_ids]
+            if not rel.get("isBlocked"):
+                friend_id = str(rel["receiverId"] if str(rel["senderId"]) == user_id else rel["senderId"])
+                active_friend_ids.append(friend_id)
 
         author_ids = [user_id] + active_friend_ids
         articles = self.article_repo.find_all({
